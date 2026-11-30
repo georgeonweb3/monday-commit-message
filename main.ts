@@ -53,6 +53,15 @@ if ((LINE.match(/\./g) ?? []).length > 0) {
   throw new Error('entry line must be a single sentence (no periods)');
 }
 
+// Commit-shape check (revision 2, after the local run): the brief's first
+// criterion is that the line reads as a git commit message, so enforce the
+// shape here instead of trusting the literal — a conventional-commit prefix
+// for the prod scope, and Monday named, since the joke is a Monday-morning
+// break. A line that lost either would read as a plain excuse, not a commit.
+if (!/^fix\(prod\): /.test(LINE) || !LINE.includes('Monday')) {
+  throw new Error('entry line must read as a fix(prod) commit message naming Monday');
+}
+
 mkdirSync(out, { recursive: true });
 const target = join(out, 'entry.txt');
 writeFileSync(target, LINE, 'utf8');
